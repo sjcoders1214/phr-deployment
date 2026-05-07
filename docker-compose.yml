@@ -43,15 +43,18 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "${BACKEND_PUBLISH_PORT:-8000}:8000"
+      - "${BACKEND_PUBLISH_PORT:-8082}:8000"
 
   frontend:
     image: sjcoders/phr-frontend-react:${PHR_IMAGE_TAG:-latest}
     container_name: satvix-frontend
     restart: unless-stopped
+    environment:
+      # Used by /env.js runtime config (see phr-frontend/docker/99-env.sh)
+      REACT_APP_API_URL: ${PHR_API_PUBLIC_URL:-http://localhost:8082}
     # Container listens on 80 (nginx). Map host port → 80, not 3000.
     ports:
-      - "${FRONTEND_PUBLISH_PORT:-8080}:80"
+      - "${FRONTEND_PUBLISH_PORT:-3003}:80"
     depends_on:
       - backend
 
